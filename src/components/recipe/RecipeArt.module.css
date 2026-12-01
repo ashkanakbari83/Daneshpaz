@@ -1,22 +1,20 @@
 .art {
   position: relative;
-  display: grid;
-  place-items: center;
   aspect-ratio: 4 / 3;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
+  background: var(--color-primary-soft);
 }
-.green { background: linear-gradient(135deg, var(--color-primary-soft), #cfe0d6); color: var(--color-primary); }
-.accent { background: linear-gradient(135deg, var(--color-accent-soft), #f6d3a6); color: var(--color-accent-text); }
-.terracotta { background: linear-gradient(135deg, var(--color-terracotta-soft), #f1c4b6); color: var(--color-danger); }
+.svg { display: block; width: 100%; height: 100%; }
 .tag {
   position: absolute;
-  inset-block-end: var(--space-1);
-  inset-inline-start: var(--space-1);
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(6px);
   color: var(--color-text-muted);
   font-size: 0.6875rem;
-  line-height: 1.6;
+  line-height: 1.7;
 }

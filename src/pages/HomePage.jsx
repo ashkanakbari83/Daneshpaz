@@ -1,44 +1,69 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Zap, Wallet, Carrot, Sprout, LifeBuoy, ChefHat, Play, X } from 'lucide-react';
+import { Search, Zap, Wallet, Carrot, Sprout, LifeBuoy, ChefHat, Play, X, ListChecks, ShoppingBasket, Flame, ArrowLeft } from 'lucide-react';
 import Button from '@/components/common/Button/Button';
 import Card from '@/components/common/Card/Card';
-import Input from '@/components/common/Input/Input';
 import EmptyState from '@/components/common/EmptyState/EmptyState';
 import ErrorState from '@/components/common/ErrorState/ErrorState';
 import RecipeGrid from '@/components/recipe/RecipeGrid';
+import RecipeCard from '@/components/recipe/RecipeCard';
 import RecipeGridSkeleton from '@/components/recipe/RecipeGridSkeleton';
+import { visualFor } from '@/components/recipe/categoryVisuals';
 import { getCatalog } from '@/services/contentService';
 import { useAsync } from '@/hooks/useAsync';
 import { useCookingResume } from '@/hooks/useCookingResume';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { defaultCostOf } from '@/utils/cost';
-import { formatNumber } from '@/utils/persian';
+import { formatNumber, formatCurrencyCompact, formatDuration } from '@/utils';
 import styles from './HomePage.module.css';
 
 const QUICK_ACCESS = [
-  { key: 'fast', title: 'غذای سریع', description: 'زیر ۳۰ دقیقه', icon: Zap, tone: 'accent', to: '/search?total=30&sort=fast' },
-  { key: 'budget', title: 'غذای اقتصادی', description: 'کم‌هزینه', icon: Wallet, tone: 'green', to: '/search?cost=50000&sort=cost' },
-  { key: 'pantry', title: 'با مواد موجود', description: 'با مواد خانه‌ات', icon: Carrot, tone: 'terracotta', to: '/search?pantry=1' },
-  { key: 'beginner', title: 'مناسب مبتدی‌ها', description: 'بدون تجربه', icon: Sprout, tone: 'green', to: '/search?diff=easy&sort=easy' },
+  { key: 'fast', title: 'زیر ۳۰ دقیقه', icon: Zap, to: '/search?total=30&sort=fast' },
+  { key: 'budget', title: 'اقتصادی', icon: Wallet, to: '/search?cost=50000&sort=cost' },
+  { key: 'pantry', title: 'با مواد موجود', icon: Carrot, to: '/search?pantry=1' },
+  { key: 'beginner', title: 'مناسب مبتدی', icon: Sprout, to: '/search?diff=easy&sort=easy' },
 ];
+
+const HOW = [
+  { icon: ListChecks, title: 'غذا را انتخاب کن', text: 'با زمان، هزینه و مواد موجودت فیلتر کن.' },
+  { icon: ShoppingBasket, title: 'مواد را ببین', text: 'مقدار دقیق برای تعداد نفرات و هزینه‌ی تقریبی.' },
+  { icon: Flame, title: 'قدم‌به‌قدم بپز', text: 'تایمر و نشانه‌هایی که می‌گوید آماده شد.' },
+];
+
+/** Greeting follows the visitor's local time of day. Computed once on first render. */
+function greetingFor(hour) {
+  if (hour < 5) return 'شب‌بخیر';
+  if (hour < 11) return 'صبح‌بخیر';
+  if (hour < 16) return 'ظهر‌بخیر';
+  if (hour < 20) return 'عصر‌بخیر';
+  return 'شب‌بخیر';
+}
 
 export default function HomePage() {
   usePageTitle('');
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [greeting] = useState(() => greetingFor(new Date().getHours()));
   const catalog = useAsync(getCatalog, []);
   const resume = useCookingResume();
 
-  const { featured, categories } = useMemo(() => {
-    if (!catalog.data) return { featured: [], categories: [] };
+  const { pick, featured, categories, stats } = useMemo(() => {
+    if (!catalog.data) return { pick: null, featured: [], categories: [], stats: null };
     const { recipes, ingredientsById, categories: all } = catalog.data;
-    const featuredRecipes = [...recipes].sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 4);
+    const sorted = [...recipes].sort((a, b) => a.featuredOrder - b.featuredOrder);
+    const withCost = (recipe) => ({ recipe, cost: defaultCostOf(recipe, ingredientsById) });
+    const costs = recipes.map((r) => defaultCostOf(r, ingredientsById)).filter((c) => c !== null);
     return {
-      featured: featuredRecipes.map((recipe) => ({ recipe, cost: defaultCostOf(recipe, ingredientsById) })),
+      pick: sorted[0] ? withCost(sorted[0]) : null,
+      featured: sorted.slice(1, 9).map(withCost),
       categories: all
         .map((c) => ({ ...c, count: recipes.filter((r) => r.categorySlugs.includes(c.slug)).length }))
         .filter((c) => c.count > 0),
+      stats: {
+        count: recipes.length,
+        cheapest: costs.length ? Math.min(...costs) : null,
+        fastest: Math.min(...recipes.map((r) => r.prepTime + r.cookTime)),
+      },
     };
   }, [catalog.data]);
 
@@ -61,36 +86,47 @@ export default function HomePage() {
   return (
     <>
       <section className={styles.hero} aria-labelledby="hero-title">
-        <div className="container">
-          <h1 id="hero-title" className={styles.title}>امروز چی بپزیم؟</h1>
-          <p className={styles.lead}>یه غذای خوشمزه، ساده و اقتصادی پیدا کن.</p>
-          <form className={styles.search} onSubmit={handleSubmit} role="search">
-            <Input
-              label="جست‌وجوی غذا یا مواد اولیه"
-              hideLabel
+        <div className={styles.pattern} aria-hidden="true" />
+        <div className={`container ${styles.heroInner}`}>
+          <p className={`${styles.greeting} rise`}>{greeting} 👋</p>
+          <h1 id="hero-title" className={`${styles.title} rise`} style={{ '--i': 1 }}>
+            امروز چی <span className={styles.mark}>بپزیم؟</span>
+          </h1>
+          <p className={`${styles.lead} rise`} style={{ '--i': 2 }}>ساده، ارزان و قدم‌به‌قدم؛ حتی اگه تا حالا آشپزی نکردی.</p>
+          <form className={`${styles.search} rise`} style={{ '--i': 3 }} onSubmit={handleSubmit} role="search">
+            <Search size={20} className={styles.searchIcon} aria-hidden="true" />
+            <input
               type="search"
               name="q"
+              className={styles.searchInput}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="نام غذا یا مواد اولیه..."
-              startIcon={<Search size={20} />}
+              placeholder="املت، عدسی، کوکو…"
+              aria-label="جست‌وجوی غذا یا مواد اولیه"
               enterKeyHint="search"
-              containerClassName={styles.searchField}
             />
-            <Button type="submit" variant="accent">جست‌وجو</Button>
+            <button type="submit" className={styles.searchBtn}>بگرد</button>
           </form>
+          <ul className={`${styles.chips} rise`} style={{ '--i': 4 }} aria-label="دسترسی سریع">
+            {QUICK_ACCESS.map(({ key, title, icon: Icon, to }) => (
+              <li key={key}>
+                <Link to={to} className={styles.chip}><Icon size={16} aria-hidden="true" />{title}</Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <div className="container">
         {inProgress && (
-          <section className={styles.resume} aria-label="ادامه‌ی آشپزی">
+          <section className={`${styles.resume} rise`} aria-label="ادامه‌ی آشپزی">
             <Link to={`/cook/${inProgress.slug}`} className={styles.resumeLink}>
-              <span className={styles.resumeIcon} aria-hidden="true"><Play size={18} /></span>
+              <span className={styles.resumeIcon} aria-hidden="true"><Play size={18} fill="currentColor" /></span>
               <span className={styles.resumeText}>
-                <strong>ادامه‌ی آشپزی «{inProgress.title}»</strong>
-                <small>از مرحله‌ی {formatNumber(inProgress.stepIndex + 1)} · پیشرفتت ذخیره شده</small>
+                <strong>ادامه‌ی «{inProgress.title}»</strong>
+                <small>مرحله‌ی {formatNumber(inProgress.stepIndex + 1)} · پیشرفتت ذخیره شده</small>
               </span>
+              <ArrowLeft size={18} aria-hidden="true" />
             </Link>
             <button
               type="button"
@@ -105,27 +141,27 @@ export default function HomePage() {
           </section>
         )}
 
-        <section className={styles.section} aria-labelledby="quick-title">
-          <h2 id="quick-title" className={styles.sectionTitle}>از کجا شروع کنیم؟</h2>
-          <ul className={styles.quickGrid}>
-            {QUICK_ACCESS.map(({ key, title, description, icon: Icon, tone, to }) => (
-              <li key={key}>
-                <Card as={Link} to={to} interactive className={styles.quickCard}>
-                  <span className={`${styles.quickIcon} ${styles[tone]}`} aria-hidden="true"><Icon size={20} /></span>
-                  <span className={styles.quickBody}>
-                    <span className={styles.quickTitle}>{title}</span>
-                    <span className={styles.quickText}>{description}</span>
-                  </span>
-                </Card>
-              </li>
-            ))}
+        {catalog.status === 'success' && pick && (
+          <section className={`${styles.section} ${styles.pickSection}`} aria-labelledby="pick-title">
+            <div className={styles.sectionHead}>
+              <h2 id="pick-title" className={styles.sectionTitle}>پیشنهاد امروز</h2>
+            </div>
+            <RecipeCard recipe={pick.recipe} cost={pick.cost} featured />
+          </section>
+        )}
+
+        {stats && (
+          <ul className={styles.stats} aria-label="آمار دانش‌پز">
+            <li><strong>{formatNumber(stats.count)}</strong><span>دستور آماده</span></li>
+            <li><strong>{stats.cheapest === null ? '—' : formatCurrencyCompact(stats.cheapest)}</strong><span>ارزان‌ترین (نمونه)</span></li>
+            <li><strong>{formatDuration(stats.fastest)}</strong><span>سریع‌ترین</span></li>
           </ul>
-        </section>
+        )}
 
         <section className={styles.section} aria-labelledby="recommended-title">
           <div className={styles.sectionHead}>
             <h2 id="recommended-title" className={styles.sectionTitle}>غذاهای پیشنهادی</h2>
-            <Link to="/search" className={styles.more}>همه‌ی غذاها</Link>
+            <Link to="/search" className={styles.more}>همه <ArrowLeft size={14} aria-hidden="true" /></Link>
           </div>
           {catalog.status === 'loading' && <RecipeGridSkeleton />}
           {catalog.status === 'error' && <ErrorState onRetry={catalog.reload} />}
@@ -134,26 +170,48 @@ export default function HomePage() {
           ))}
         </section>
 
+        <section className={styles.section} aria-labelledby="how-title">
+          <h2 id="how-title" className={styles.sectionTitle}>چطور کار می‌کند؟</h2>
+          <ol className={styles.how}>
+            {HOW.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} className={styles.howItem}>
+                <span className={styles.howIcon} aria-hidden="true"><Icon size={20} /></span>
+                <span className={styles.howBody}>
+                  <strong><span className={styles.howNo}>{formatNumber(i + 1)}</span> {title}</strong>
+                  <span>{text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {categories.length > 0 && (
           <section className={styles.section} aria-labelledby="cats-title">
             <h2 id="cats-title" className={styles.sectionTitle}>دسته‌بندی‌ها</h2>
             <ul className={styles.cats}>
-              {categories.map((c) => (
-                <li key={c.slug}>
-                  <Link to={`/search?cat=${c.slug}`} className={styles.cat}>
-                    {c.title} <span className={styles.count}>{formatNumber(c.count)}</span>
-                  </Link>
-                </li>
-              ))}
+              {categories.map((c) => {
+                const { icon: Icon, tone } = visualFor({ categorySlugs: [c.slug] });
+                return (
+                  <li key={c.slug}>
+                    <Link to={`/search?cat=${c.slug}`} className={`${styles.cat} ${styles[tone]}`}>
+                      <span className={styles.catIcon} aria-hidden="true"><Icon size={20} /></span>
+                      <span className={styles.catText}>
+                        <span className={styles.catTitle}>{c.title}</span>
+                        <span className={styles.count}>{formatNumber(c.count)} غذا</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
 
         <section className={styles.help} aria-labelledby="help-title">
-          <span className={styles.helpIcon} aria-hidden="true"><LifeBuoy size={22} /></span>
+          <span className={styles.helpIcon} aria-hidden="true"><LifeBuoy size={24} /></span>
           <div className={styles.helpText}>
             <h2 id="help-title" className={styles.helpTitle}>وسط آشپزی به مشکل خوردی؟</h2>
-            <p>برنج شفته شد؟ غذا شور شد؟ راهنمای آشپزی کمکت می‌کنه.</p>
+            <p>برنج شفته شد؟ غذا شور شد؟ راهنما کمکت می‌کند.</p>
           </div>
           <Button as={Link} to="/help" variant="accent" size="sm">رفتن به راهنما</Button>
         </section>

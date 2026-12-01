@@ -26,9 +26,9 @@ describe('web app manifest', () => {
     expect(manifest.short_name.length > 0 && manifest.short_name.length <= 12).toBe(true);
   });
   it('uses the brand colors and matches the page theme color', () => {
-    expect(manifest.theme_color).toBe('#294D3C');
-    expect(manifest.background_color).toBe('#F8F5EF');
-    expect(html.includes('name="theme-color" content="#294D3C"')).toBe(true);
+    expect(manifest.theme_color).toBe('#1F4A39');
+    expect(manifest.background_color).toBe('#FBF7EF');
+    expect(html.includes('name="theme-color" content="#1F4A39"')).toBe(true);
   });
   it('declares real PNG icons of the right size, including a maskable one', () => {
     for (const icon of manifest.icons) {

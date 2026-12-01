@@ -31,7 +31,7 @@ h3,
 h4 {
   margin: 0;
   line-height: var(--leading-tight);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-black);
   color: var(--color-primary);
 }
 
@@ -77,6 +77,16 @@ ol {
 
 ::selection {
   background: var(--color-accent-soft);
+}
+
+/* Entrance motion: sections rise in softly. Stagger with style="--i: n". Disabled by prefers-reduced-motion below. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 520ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
 }
 
 .container {

@@ -1,5 +1,7 @@
 /*
-  Daneshpaz design tokens.
+  Daneshpaz design tokens — v0.8 "Saffron & Pistachio".
+  Palette idea: deep pistachio green (trust, fresh food) + saffron (appetite, Persian identity)
+  + pomegranate red (heat, urgency) + turquoise (Persian tile accent) on warm cream paper.
   Breakpoints cannot be CSS variables inside @media, so they are written
   as literals and mirrored in src/constants/breakpoints.js:
     tablet  >= 768px
@@ -8,46 +10,54 @@
 */
 :root {
   /* Brand colors */
-  --color-bg: #f8f5ef;
+  --color-bg: #fbf7ef;
   --color-surface: #ffffff;
-  --color-surface-sunken: #f1ece2;
-  --color-primary: #294d3c;
-  --color-primary-strong: #1d372b;
-  --color-primary-soft: #e6eee9;
-  --color-accent: #e99a49;
-  --color-accent-soft: #fbebd6;
+  --color-surface-sunken: #f4ecdd;
+  --color-primary: #1f4a39;
+  --color-primary-strong: #143629;
+  --color-primary-soft: #e3efe7;
+  --color-accent: #f3a43b; /* saffron */
+  --color-accent-strong: #e48d1c;
+  --color-accent-soft: #fdeccd;
   --color-accent-text: #8a4a0c; /* readable orange for text on light surfaces */
-  --color-terracotta: #d96f50;
-  --color-terracotta-soft: #f8e2db;
+  --color-terracotta: #d9573f; /* pomegranate */
+  --color-terracotta-soft: #fbe2da;
+  --color-turquoise: #1f8a8a; /* Persian tile accent */
+  --color-turquoise-soft: #dcf0ee;
   --color-danger: #b5432a; /* white-on-danger passes AA, unlike plain terracotta */
   --color-danger-soft: #fbe6e0;
-  --color-success: #2f7a4f;
-  --color-success-soft: #e0f1e6;
+  --color-success: #2b7a4b;
+  --color-success-soft: #dff1e5;
 
   /* Text and lines */
-  --color-text: #292d2a;
-  --color-text-muted: #5c645e;
-  --color-text-on-primary: #f8f5ef;
-  --color-border: #e3dccd;
-  --color-border-strong: #c9c0ad;
+  --color-text: #26302a;
+  --color-text-muted: #5a645d;
+  --color-text-on-primary: #fbf7ef;
+  --color-border: #eadfca;
+  --color-border-strong: #cdbf9f;
   --color-focus: var(--color-primary);
-  --color-overlay: rgba(25, 36, 30, 0.55);
+  --color-overlay: rgba(20, 38, 30, 0.55);
 
-  /* Typography. Phase 5: compact scale (body 15px). Sizes, not weights, carry hierarchy. */
+  /* Gradients */
+  --grad-hero: radial-gradient(120% 90% at 85% 0%, #2f6a52 0%, #1f4a39 45%, #143629 100%);
+  --grad-saffron: linear-gradient(135deg, #f8b755 0%, #f3a43b 55%, #e48d1c 100%);
+  --grad-card-scrim: linear-gradient(to top, rgba(20, 38, 30, 0.72), rgba(20, 38, 30, 0) 60%);
+
+  /* Typography. Body 16px: Persian letterforms need a little more size than Latin to stay legible. */
   --font-sans: 'Vazirmatn Variable', 'Vazirmatn', system-ui, Tahoma, sans-serif;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 700;
-  --weight-black: 800; /* numbers and brand only; headings use bold */
+  --weight-black: 800; /* numbers, brand and display headings */
   --text-xs: 0.75rem; /* 12px: metadata, badges */
-  --text-sm: 0.8125rem; /* 13px: secondary text, hints */
-  --text-base: 0.9375rem; /* 15px: body */
-  --text-lg: 1.0625rem; /* 17px: card titles, small headings */
-  --text-xl: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); /* section headings */
-  --text-2xl: clamp(1.25rem, 1.1rem + 0.8vw, 1.625rem); /* page titles */
-  --text-hero: clamp(1.5rem, 1.25rem + 1.4vw, 2.125rem); /* home hero only */
-  --leading-tight: 1.4;
-  --leading-body: 1.75;
+  --text-sm: 0.875rem; /* 14px: secondary text, hints */
+  --text-base: 1rem; /* 16px: body */
+  --text-lg: 1.125rem; /* 18px: card titles, small headings */
+  --text-xl: clamp(1.1875rem, 1.1rem + 0.5vw, 1.375rem); /* section headings */
+  --text-2xl: clamp(1.5rem, 1.3rem + 1vw, 1.875rem); /* page titles */
+  --text-hero: clamp(1.875rem, 1.5rem + 2vw, 2.75rem); /* home hero only */
+  --leading-tight: 1.35;
+  --leading-body: 1.8;
 
   /* Spacing (4px base) */
   --space-1: 0.25rem;
@@ -61,43 +71,46 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Shape: radius follows hierarchy: controls < cards < hero/sheets */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.25rem;
+  /* Shape: friendlier, rounder. Controls < cards < hero/sheets */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-2xl: 2.25rem;
   --radius-pill: 999px;
 
-  /* Elevation: light, green-tinted */
-  --shadow-sm: 0 1px 2px rgba(41, 77, 60, 0.06);
-  --shadow-md: 0 4px 12px -6px rgba(41, 77, 60, 0.22);
-  --shadow-lg: 0 16px 32px -12px rgba(41, 77, 60, 0.3);
+  /* Elevation: layered, green-tinted, soft */
+  --shadow-sm: 0 1px 2px rgba(31, 74, 57, 0.06), 0 1px 1px rgba(31, 74, 57, 0.04);
+  --shadow-md: 0 2px 4px rgba(31, 74, 57, 0.05), 0 10px 24px -10px rgba(31, 74, 57, 0.22);
+  --shadow-lg: 0 4px 8px rgba(31, 74, 57, 0.06), 0 24px 44px -16px rgba(31, 74, 57, 0.34);
+  --shadow-glow: 0 10px 22px -8px rgba(228, 141, 28, 0.55);
 
   /* Layout */
   --container-max: 70rem;
   --reading-max: 46rem; /* long-form text: help articles, cooking steps */
-  --gutter: clamp(0.875rem, 3.5vw, 1.5rem);
-  --section-gap: 1.5rem; /* between page sections (mobile); 2rem from 768px */
-  --header-h: 3.25rem;
-  --bottom-nav-h: 3.5rem;
+  --gutter: clamp(1rem, 4vw, 1.5rem);
+  --section-gap: 1.75rem; /* between page sections (mobile); 2.5rem from 768px */
+  --header-h: 3.5rem;
+  --bottom-nav-h: 5rem; /* floating bar height + its offset from the screen edge */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
   /* Component dimensions (shared by Button, Input, Select, pills) */
-  --control-h-sm: 2.25rem; /* 36px: secondary / dense */
-  --control-h: 2.75rem; /* 44px: default touch target */
-  --control-h-lg: 3rem; /* 48px: the one primary action on a screen */
+  --control-h-sm: 2.5rem; /* 40px: secondary / dense */
+  --control-h: 2.875rem; /* 46px: default touch target */
+  --control-h-lg: 3.5rem; /* 56px: the one primary action on a screen */
   --tap-min: 2.75rem;
-  --card-pad: 0.75rem;
-  --card-pad-lg: 1rem;
+  --card-pad: 0.875rem;
+  --card-pad-lg: 1.125rem;
   --icon-sm: 1rem;
   --icon-md: 1.25rem;
   --icon-lg: 1.5rem;
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur-fast: 120ms;
-  --dur: 220ms;
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
 
   /* Stacking */
   --z-header: 20;

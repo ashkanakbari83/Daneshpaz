@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Clock, Flame, Timer, Users, ChefHat, SearchX, AlertTriangle, Lightbulb } from 'lucide-react';
+import { Clock, Wallet, Users, ChefHat, SearchX, AlertTriangle, Lightbulb, Play, RotateCcw } from 'lucide-react';
 import Badge from '@/components/common/Badge/Badge';
 import Button from '@/components/common/Button/Button';
 import Card from '@/components/common/Card/Card';
@@ -23,10 +23,10 @@ import { usePantry } from '@/hooks/usePantry';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { computeRecipeCost } from '@/utils/cost';
 import { collectStepNotes } from '@/utils/recipeNotes';
-import { formatDuration, formatNumber } from '@/utils';
+import { formatDuration, formatNumber, formatCurrencyCompact } from '@/utils';
 import styles from './RecipePage.module.css';
 
-/** Start / continue cooking. Saved progress is offered first; «شروع از اول» clears it. */
+/** Start / continue cooking. Saved progress is offered first; «از اول» clears it. Lives in a sticky bar. */
 function CookingAction({ recipe, servings, progress }) {
   const slug = recipe.slug;
   if (recipe.steps.length === 0) {
@@ -36,24 +36,25 @@ function CookingAction({ recipe, servings, progress }) {
     const { session } = progress;
     return (
       <div className={styles.cta}>
-        <Button as={Link} to={`/cook/${slug}`} variant="accent" size="lg" fullWidth>
-          ادامه‌ی آشپزی · مرحله‌ی {formatNumber(session.stepIndex + 1)} از {formatNumber(recipe.steps.length)}
-        </Button>
         {servings !== session.servings && (
-          <p className={styles.ctaHint}>ادامه‌ی آشپزی با {formatNumber(session.servings)} نفر انجام می‌شود. برای تغییر، «شروع از اول» را بزن.</p>
+          <p className={styles.ctaHint}>ادامه با {formatNumber(session.servings)} نفر انجام می‌شود. برای تغییر، «از اول» را بزن.</p>
         )}
-        <Button as={Link} to={`/cook/${slug}?servings=${servings}`} variant="ghost" size="sm" onClick={() => clearCookingSession(slug)}>
-          شروع از اول با {formatNumber(servings)} نفر
-        </Button>
+        <div className={styles.ctaRow}>
+          <Button as={Link} to={`/cook/${slug}`} variant="accent" size="lg" className={styles.ctaMain} iconStart={<Play size={18} fill="currentColor" aria-hidden="true" />}>
+            ادامه · مرحله‌ی {formatNumber(session.stepIndex + 1)} از {formatNumber(recipe.steps.length)}
+          </Button>
+          <Button as={Link} to={`/cook/${slug}?servings=${servings}`} variant="secondary" size="lg" onClick={() => clearCookingSession(slug)} aria-label={`شروع از اول با ${formatNumber(servings)} نفر`}>
+            <RotateCcw size={18} aria-hidden="true" />
+          </Button>
+        </div>
       </div>
     );
   }
   return (
     <div className={styles.cta}>
-      <Button as={Link} to={`/cook/${slug}?servings=${servings}`} variant="accent" size="lg" fullWidth onClick={() => clearCookingSession(slug)}>
-        شروع آشپزی
+      <Button as={Link} to={`/cook/${slug}?servings=${servings}`} variant="accent" size="lg" fullWidth onClick={() => clearCookingSession(slug)} iconStart={<Play size={18} fill="currentColor" aria-hidden="true" />}>
+        شروع آشپزی برای {formatNumber(servings)} نفر
       </Button>
-      <p className={styles.ctaHint}>{formatNumber(recipe.steps.length)} مرحله، با تایمر و نشانه‌هایی که می‌گوید هر مرحله کی تمام شده.</p>
     </div>
   );
 }
@@ -75,21 +76,20 @@ function RecipeContent({ recipe, ingredientsById, helpArticles }) {
   return (
     <article className={styles.article}>
       <div className={styles.top}>
-        <RecipeArt recipe={recipe} className={styles.art} />
+        <div className={styles.heroArt}>
+          <RecipeArt recipe={recipe} className={styles.art} showTag />
+          <FavoriteButton slug={recipe.slug} title={recipe.title} className={styles.fav} />
+        </div>
         <div className={styles.info}>
-          <div className={styles.titleRow}>
-            <h1 className={styles.title}>{recipe.title}</h1>
-            <FavoriteButton slug={recipe.slug} title={recipe.title} className={styles.fav} />
-          </div>
+          <h1 className={styles.title}>{recipe.title}</h1>
           <p className={styles.desc}>{recipe.description} <Badge tone="accent">دستور نمونه</Badge></p>
           <dl className={styles.facts}>
-            <div><dt><Clock size={14} aria-hidden="true" /> آماده‌سازی</dt><dd>{formatDuration(recipe.prepTime)}</dd></div>
-            <div><dt><Flame size={14} aria-hidden="true" /> پخت</dt><dd>{formatDuration(recipe.cookTime)}</dd></div>
-            <div><dt><Timer size={14} aria-hidden="true" /> مجموع</dt><dd>{formatDuration(recipe.prepTime + recipe.cookTime)}</dd></div>
-            <div><dt><ChefHat size={14} aria-hidden="true" /> سطح</dt><dd><Badge tone={difficulty.tone}>{difficulty.label}</Badge></dd></div>
-            <div><dt><Users size={14} aria-hidden="true" /> پیش‌فرض</dt><dd>{formatNumber(recipe.defaultServings)} نفر</dd></div>
+            <div className={styles.fact}><Clock size={18} aria-hidden="true" /><dd>{formatDuration(recipe.prepTime + recipe.cookTime)}</dd><dt>زمان کل</dt></div>
+            <div className={styles.fact}><Wallet size={18} aria-hidden="true" /><dd>{cost.unknownCount > 0 ? '—' : formatCurrencyCompact(cost.consumedTotal)}</dd><dt>هزینه (نمونه)</dt></div>
+            <div className={styles.fact}><Users size={18} aria-hidden="true" /><dd>{formatNumber(servings)} نفر</dd><dt>تعداد</dt></div>
+            <div className={styles.fact}><ChefHat size={18} aria-hidden="true" /><dd>{difficulty.label}</dd><dt>سطح</dt></div>
           </dl>
-          <CookingAction recipe={recipe} servings={servings} progress={progress} />
+          <p className={styles.split}>آماده‌سازی {formatDuration(recipe.prepTime)} · پخت {formatDuration(recipe.cookTime)}{recipe.steps.length > 0 && <> · {formatNumber(recipe.steps.length)} مرحله با تایمر و نشانه‌ی آماده بودن</>}</p>
         </div>
       </div>
 
@@ -176,6 +176,10 @@ function RecipeContent({ recipe, ingredientsById, helpArticles }) {
             </ul>
           </section>
         )}
+      </div>
+
+      <div className={styles.stickyCta}>
+        <CookingAction recipe={recipe} servings={servings} progress={progress} />
       </div>
     </article>
   );

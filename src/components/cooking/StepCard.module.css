@@ -1,21 +1,26 @@
-.card { display: flex; flex-direction: column; gap: var(--space-4); }
+.card { display: flex; flex-direction: column; gap: var(--space-4); animation: stepIn 360ms var(--ease) both; }
+@keyframes stepIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.number { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-text-on-primary); font-weight: var(--weight-bold); }
+.number { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: var(--radius-lg); background: var(--color-primary); color: var(--color-text-on-primary); font-size: var(--text-xl); font-weight: var(--weight-black); box-shadow: 0 10px 18px -10px rgba(20, 54, 41, 0.8); }
 .flames { display: inline-flex; }
-.title { font-size: var(--text-xl); }
-/* Kitchen reading: step text stays a notch larger than the rest of the app. */
-.description { font-size: var(--text-lg); line-height: 1.9; }
-.h2 { font-size: var(--text-base); margin-block-end: var(--space-1); }
-.ingredients { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
-.ingredient { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3); }
-.ingredient + .ingredient { border-block-start: 1px solid var(--color-border); }
-.optional { color: var(--color-text-muted); font-size: var(--text-sm); }
-.warning { padding: var(--space-3); border-radius: var(--radius-lg); background: var(--color-danger-soft); }
+.title { font-size: var(--text-2xl); line-height: 1.4; }
+/* Kitchen reading: big, airy, readable at arm's length with wet hands. */
+.description { font-size: 1.25rem; line-height: 2.05; color: var(--color-text); }
+.h2 { font-size: var(--text-sm); margin-block-end: var(--space-2); color: var(--color-text-muted); font-weight: var(--weight-bold); }
+.ingredients { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ingredient { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-pill); box-shadow: var(--shadow-sm); font-size: var(--text-sm); }
+.ingredient strong { color: var(--color-accent-text); background: var(--color-accent-soft); padding-inline: var(--space-2); border-radius: var(--radius-pill); }
+.optional { color: var(--color-text-muted); font-size: var(--text-xs); }
+.warning, .cues { position: relative; overflow: hidden; }
+.warning::before, .cues::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; }
+.warning { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-danger-soft); }
+.warning::before { background: var(--color-danger); }
 .warnTitle { display: flex; align-items: center; gap: var(--space-2); margin-block-end: var(--space-1); font-size: var(--text-base); color: var(--color-danger); }
 .list { display: flex; flex-direction: column; gap: var(--space-1); padding-inline-start: var(--space-5); list-style: disc; }
-.cues { padding: var(--space-3); border-radius: var(--radius-lg); background: var(--color-success-soft); }
+.cues { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-success-soft); }
+.cues::before { background: var(--color-success); }
 .cuesTitle { margin-block-end: var(--space-2); font-size: var(--text-lg); color: var(--color-success); }
 .cueList { display: flex; flex-direction: column; gap: var(--space-2); }
 .cue { display: flex; align-items: flex-start; gap: var(--space-2); line-height: 1.8; }
-.cue svg { flex: none; margin-block-start: 0.2rem; color: var(--color-success); }
+.cue svg { flex: none; margin-block-start: 0.25rem; color: var(--color-success); }
 .title:focus { outline: none; }

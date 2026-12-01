@@ -1,7 +1,9 @@
 .footer {
-  margin-block-start: var(--space-8);
-  padding-block: var(--space-4);
-  background: var(--color-primary);
+  margin-block-start: var(--space-10);
+  padding-block: var(--space-5);
+  background: var(--grad-hero);
+  border-start-start-radius: var(--radius-2xl);
+  border-start-end-radius: var(--radius-2xl);
   color: var(--color-text-on-primary);
 }
 .footer :global(.container) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }

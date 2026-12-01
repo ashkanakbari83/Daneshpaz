@@ -29,7 +29,9 @@ export default function CookingHeader({ recipe, stepIndex, stepCount, completedC
         aria-valuenow={percent}
         aria-valuetext={`${formatNumber(completedCount)} مرحله از ${formatNumber(stepCount)} انجام شده`}
       >
-        <span className={styles.fill} style={{ inlineSize: `${percent}%` }} />
+        {Array.from({ length: stepCount }, (_, i) => (
+          <span key={i} className={`${styles.seg} ${i < stepIndex ? styles.segDone : ''} ${i === stepIndex ? styles.segNow : ''}`} />
+        ))}
       </div>
     </header>
   );

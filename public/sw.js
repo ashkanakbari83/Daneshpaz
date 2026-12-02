@@ -10,7 +10,7 @@
  *  - /api/admin/*, /api/auth/*, every non-GET request, every cross-origin request: never touched,
  *    so private data and login sessions are never stored by the worker.
  */
-const VERSION = '0.8.0';
+const VERSION = '0.9.0';
 const SHELL_CACHE = `dp-shell-${VERSION}`; // replaced on every release
 const RUNTIME_CACHE = 'dp-runtime'; // hashed assets and images, kept across releases
 const API_CACHE = 'dp-api'; // public content only

@@ -2,11 +2,11 @@ import { test as base, expect } from '@playwright/test';
 
 // Every test fails on uncaught page errors or console errors.
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, provide) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
-    await use(page);
+    await provide(page);
     expect(errors, 'no page errors').toEqual([]);
   },
 });

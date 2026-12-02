@@ -13,7 +13,7 @@
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
 }
-.list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+.list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
 .cell { min-width: 0; }
 .item {
   display: flex;

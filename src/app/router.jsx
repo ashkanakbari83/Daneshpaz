@@ -16,6 +16,7 @@ export const router = createBrowserRouter([
       { path: 'search', lazy: page(() => import('@/pages/SearchPage')) },
       { path: 'recipe/:slug', lazy: page(() => import('@/pages/RecipePage')) },
       { path: 'favorites', lazy: page(() => import('@/pages/FavoritesPage')) },
+      { path: 'shopping', lazy: page(() => import('@/pages/ShoppingPage')) },
       { path: 'help', lazy: page(() => import('@/pages/HelpPage')) },
       { path: 'help/:slug', lazy: page(() => import('@/pages/HelpArticlePage')) },
       { path: 'design-system', lazy: page(() => import('@/pages/DesignSystemPage')) },

@@ -58,3 +58,6 @@
   .info { margin: 0; padding: var(--space-5); }
   .stickyCta { inset-block-end: var(--space-4); max-width: 28rem; margin-inline: auto; }
 }
+
+.shopRow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-3); }
+.shopLink { color: var(--color-primary); font-weight: var(--weight-bold); font-size: var(--text-sm); text-decoration: underline; }

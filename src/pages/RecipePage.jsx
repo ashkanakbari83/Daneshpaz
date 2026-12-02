@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Clock, Wallet, Users, ChefHat, SearchX, AlertTriangle, Lightbulb, Play, RotateCcw } from 'lucide-react';
+import { Clock, Wallet, Users, ChefHat, SearchX, AlertTriangle, Lightbulb, Play, RotateCcw, ShoppingBasket, Check } from 'lucide-react';
 import Badge from '@/components/common/Badge/Badge';
 import Button from '@/components/common/Button/Button';
 import Card from '@/components/common/Card/Card';
@@ -10,6 +10,7 @@ import EmptyState from '@/components/common/EmptyState/EmptyState';
 import ErrorState from '@/components/common/ErrorState/ErrorState';
 import RecipeArt from '@/components/recipe/RecipeArt';
 import FavoriteButton from '@/components/recipe/FavoriteButton';
+import { useShoppingList } from '@/hooks/useShoppingList';
 import ServingStepper from '@/components/recipe/ServingStepper';
 import IngredientList from '@/components/recipe/IngredientList';
 import CostSummary from '@/components/recipe/CostSummary';
@@ -63,6 +64,7 @@ function RecipeContent({ recipe, ingredientsById, helpArticles }) {
   const progress = useCookingProgress(recipe);
   const [servings, setServings] = useState(progress.status === 'in-progress' ? progress.session.servings : recipe.defaultServings);
   const pantry = usePantry();
+  const shopping = useShoppingList();
   const difficulty = DIFFICULTY[recipe.difficulty];
 
   const cost = useMemo(
@@ -104,6 +106,18 @@ function RecipeContent({ recipe, ingredientsById, helpArticles }) {
             <p className={styles.hint}>نمک، روغن و ادویه با تعداد نفرات به‌صورت خطی زیاد نمی‌شوند؛ مقدارهای «تقریبی» را با چشم و مزه تنظیم کن.</p>
           )}
           <IngredientList lines={cost.lines} onToggleAtHome={pantry.toggle} />
+          <div className={styles.shopRow}>
+            {shopping.has(recipe.slug) ? (
+              <>
+                <Button variant="secondary" onClick={() => shopping.remove(recipe.slug)} iconStart={<Check size={18} aria-hidden="true" />}>در لیست خرید است</Button>
+                <Link to="/shopping" className={styles.shopLink}>دیدن لیست خرید</Link>
+              </>
+            ) : (
+              <Button variant="secondary" onClick={() => shopping.add(recipe.slug, servings)} iconStart={<ShoppingBasket size={18} aria-hidden="true" />}>
+                افزودن به لیست خرید ({formatNumber(servings)} نفر)
+              </Button>
+            )}
+          </div>
         </section>
 
         <section aria-labelledby="cost-title">

@@ -3,6 +3,7 @@ import { Clock, Users, ArrowLeft } from 'lucide-react';
 import RecipeArt from './RecipeArt';
 import FavoriteButton from './FavoriteButton';
 import { DIFFICULTY } from '@/constants/labels';
+import { perPerson } from '@/utils/dong';
 import { formatNumber, formatCurrencyCompact, formatDuration } from '@/utils';
 import styles from './RecipeCard.module.css';
 
@@ -26,7 +27,7 @@ export default function RecipeCard({ recipe, cost, featured = false }) {
           </ul>
           <p className={styles.cost}>
             {cost === null ? 'هزینه نامشخص' : <>≈ {formatCurrencyCompact(cost)}</>}
-            <span className={styles.sample}>قیمت نمونه</span>
+            {cost !== null && <span className={styles.each}>نفری ≈ {formatCurrencyCompact(perPerson(cost, recipe.defaultServings))}</span>}
           </p>
           {featured && <span className={styles.cta}>ببین و شروع کن <ArrowLeft size={16} aria-hidden="true" /></span>}
         </div>

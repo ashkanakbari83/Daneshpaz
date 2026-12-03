@@ -16,9 +16,8 @@ import IngredientList from '@/components/recipe/IngredientList';
 import CostSummary from '@/components/recipe/CostSummary';
 import EquipmentList from '@/components/recipe/EquipmentList';
 import { DIFFICULTY } from '@/constants/labels';
-import { getRecipeBundle } from '@/services/contentService';
+import { useRecipeBundle } from '@/hooks/useCatalog';
 import { clearCookingSession } from '@/store/cookingStore';
-import { useAsync } from '@/hooks/useAsync';
 import { useCookingProgress } from '@/hooks/useCookingProgress';
 import { usePantry } from '@/hooks/usePantry';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -201,7 +200,7 @@ function RecipeContent({ recipe, ingredientsById, helpArticles }) {
 
 export default function RecipePage() {
   const { slug } = useParams();
-  const bundle = useAsync(() => getRecipeBundle(slug), [slug]);
+  const bundle = useRecipeBundle(slug);
   usePageTitle(bundle.data?.recipe?.title ?? 'دستور غذا');
 
   return (

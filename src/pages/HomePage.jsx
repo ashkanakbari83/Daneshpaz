@@ -8,7 +8,7 @@ import ErrorState from '@/components/common/ErrorState/ErrorState';
 import RecipeGrid from '@/components/recipe/RecipeGrid';
 import RecipeCard from '@/components/recipe/RecipeCard';
 import DishArt from '@/components/recipe/DishArt';
-import { HERO_PHOTO, HERO_PHOTO_ALT } from '@/constants/hero';
+import { HERO_PHOTO, HERO_PHOTO_SMALL, HERO_PHOTO_ALT } from '@/constants/hero';
 import RecipeGridSkeleton from '@/components/recipe/RecipeGridSkeleton';
 import { visualFor } from '@/components/recipe/categoryVisuals';
 import { useCatalog } from '@/hooks/useCatalog';
@@ -80,7 +80,7 @@ export default function HomePage() {
         <div className={`container ${styles.heroGrid}`}>
           <figure className={`${styles.photo} rise`}>
             {HERO_PHOTO ? (
-              <img className={styles.photoImg} src={HERO_PHOTO} alt={HERO_PHOTO_ALT} width="1600" height="1200" fetchPriority="high" decoding="async" />
+              <img className={styles.photoImg} src={HERO_PHOTO} srcSet={`${HERO_PHOTO_SMALL} 720w, ${HERO_PHOTO} 1448w`} sizes="(min-width: 64rem) 50vw, 100vw" alt={HERO_PHOTO_ALT} width="1448" height="1086" fetchPriority="high" decoding="async" />
             ) : (
               <DishArt recipe={{ slug: 'tomato-omelet', categorySlugs: [] }} className={styles.photoImg} />
             )}

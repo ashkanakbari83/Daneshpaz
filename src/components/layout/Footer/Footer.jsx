@@ -14,6 +14,7 @@ export default function Footer() {
         </div>
         <div className={styles.links}>
           <InstallButton className={styles.link} />
+          <Link to="/kitchen" className={styles.link}>با مواد خانه</Link>
           <Link to="/prices" className={styles.link}>قیمت‌ها</Link>
           <button type="button" className={styles.link} onClick={() => window.dispatchEvent(new Event(OPEN_WHATS_NEW_EVENT))}>تازه‌ها</button>
           <Link to="/admin/login" className={styles.link}>ورود مدیر</Link>

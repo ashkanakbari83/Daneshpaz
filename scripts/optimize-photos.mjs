@@ -43,7 +43,7 @@ for (const file of await readdir(input)) {
     continue;
   }
   const src = sharp(join(input, file)).rotate();
-  const { width = 0, height = 0 } = await src.metadata();
+  const { width = 0 } = await src.metadata();
   if (width < 1200) console.warn(`warn  ${file}: only ${width}px wide, 1200+ is better`);
   for (const [suffix, w, h, q] of [['', 1200, 900, 80], ['-sm', 600, 450, 78]]) {
     await src.clone().resize(w, h, { fit: 'cover', position: 'centre' }).webp({ quality: q }).toFile(join(out, `${slug}${suffix}.webp`));

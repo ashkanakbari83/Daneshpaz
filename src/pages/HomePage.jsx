@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Zap, Wallet, Carrot, Sprout, LifeBuoy, ChefHat, Play, X, ListChecks, ShoppingBasket, Flame, ArrowLeft, Check } from 'lucide-react';
+import { Search, Zap, Wallet, Carrot, Sprout, LifeBuoy, ChefHat, Play, X, ListChecks, ShoppingBasket, Flame, ArrowLeft, Check, CalendarDays } from 'lucide-react';
 import Button from '@/components/common/Button/Button';
 import Card from '@/components/common/Card/Card';
 import EmptyState from '@/components/common/EmptyState/EmptyState';
@@ -22,6 +22,7 @@ const QUICK_ACCESS = [
   { key: 'fast', title: 'زیر ۳۰ دقیقه', icon: Zap, to: '/search?total=30&sort=fast' },
   { key: 'budget', title: 'اقتصادی', icon: Wallet, to: '/search?cost=50000&sort=cost' },
   { key: 'pantry', title: 'با مواد موجود', icon: Carrot, to: '/search?pantry=1' },
+  { key: 'week', title: 'برنامه‌ی هفته', icon: CalendarDays, to: '/planner' },
   { key: 'beginner', title: 'مناسب مبتدی', icon: Sprout, to: '/search?diff=easy&sort=easy' },
 ];
 
@@ -59,14 +60,14 @@ export default function HomePage() {
   }, [catalog.data]);
 
   // The most recent in-progress cook whose recipe still exists.
-  const inProgress = useMemo(() => {
+  const inProgress = (() => {
     if (!catalog.data) return null;
     for (const item of resume.items) {
       const recipe = catalog.data.recipes.find((r) => r.slug === item.slug);
       if (recipe) return { ...item, title: recipe.title };
     }
     return null;
-  }, [catalog.data, resume.items]);
+  })();
 
   const handleSubmit = (event) => {
     event.preventDefault();

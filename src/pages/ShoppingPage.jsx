@@ -1,28 +1,35 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBasket, Trash2, Copy, Check, Info, PiggyBank } from 'lucide-react';
+import { ShoppingBasket, Trash2, Copy, Check, Info, PiggyBank, Users, Minus, Plus, AlertTriangle } from 'lucide-react';
 import Button from '@/components/common/Button/Button';
 import Card from '@/components/common/Card/Card';
 import EmptyState from '@/components/common/EmptyState/EmptyState';
 import ErrorState from '@/components/common/ErrorState/ErrorState';
+import Input from '@/components/common/Input/Input';
 import Disclosure from '@/components/common/Disclosure/Disclosure';
 import RecipeArt from '@/components/recipe/RecipeArt';
 import ServingStepper from '@/components/recipe/ServingStepper';
-import { getCatalog } from '@/services/contentService';
-import { useAsync } from '@/hooks/useAsync';
+import { useCatalog } from '@/hooks/useCatalog';
 import { usePantry } from '@/hooks/usePantry';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useShoppingList } from '@/hooks/useShoppingList';
+import { useDong, MAX_PEOPLE } from '@/hooks/useDong';
+import { useToday } from '@/hooks/useToday';
+import { splitDong, perPerson, parseAmount } from '@/utils/dong';
+import { isStale, priceAgeDays } from '@/utils/prices';
 import { buildShoppingList, describeItem, formatBaseAmount, shoppingListToText, SECTIONS } from '@/utils/shopping';
-import { formatNumber, formatCurrencyCompact } from '@/utils';
+import { formatNumber, formatCurrency, formatCurrencyCompact } from '@/utils';
 import styles from './ShoppingPage.module.css';
 
 export default function ShoppingPage() {
   usePageTitle('لیست خرید');
-  const catalog = useAsync(getCatalog, []);
+  const catalog = useCatalog();
   const shopping = useShoppingList();
   const pantry = usePantry();
+  const dong = useDong();
+  const today = useToday();
   const [copied, setCopied] = useState(false);
+  const [paidText, setPaidText] = useState(dong.paid ? String(dong.paid) : '');
 
   const recipesBySlug = useMemo(
     () => Object.fromEntries((catalog.data?.recipes ?? []).map((r) => [r.slug, r])),
@@ -40,15 +47,29 @@ export default function ShoppingPage() {
 
   const toBuy = list?.items.filter((i) => !i.atHome) ?? [];
   const atHome = list?.items.filter((i) => i.atHome) ?? [];
+  const staleCount = toBuy.filter((i) => isStale(priceAgeDays(i.ingredient.price.recordedAt, today.now))).length;
+  const people = dong.people.map((p, i) => p.trim() || `نفر ${i + 1}`);
+  const billTotal = dong.paid ?? list?.purchaseTotal ?? 0;
+  const split = splitDong({ total: billTotal, people, payer: dong.payer });
+  const payerName = people[split.payerIndex ?? 0];
   const doneCount = toBuy.filter((i) => shopping.checked.has(i.id)).length;
+
+  const fullText = () => {
+    const lines = [shoppingListToText(list, new Set(shopping.checked.items))];
+    if (billTotal > 0) {
+      lines.push('', `جمع ≈ ${formatCurrency(billTotal)}${dong.paid ? ' (طبق فاکتور)' : ' (برآورد)'}`, `دنگ هر نفر ≈ ${formatCurrency(split.share)}`);
+      if (people.length > 1) lines.push(...people.map((name, i) => (split.owes[i] > 0 ? `${name} → ${payerName}: ${formatCurrency(split.owes[i])}` : null)).filter(Boolean));
+    }
+    return lines.join('\n');
+  };
 
   const copyList = async () => {
     try {
-      await navigator.clipboard.writeText(shoppingListToText(list, new Set(shopping.checked.items)));
+      await navigator.clipboard.writeText(fullText());
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt('این متن را کپی کن:', shoppingListToText(list, new Set(shopping.checked.items)));
+      window.prompt('این متن را کپی کن:', fullText());
     }
   };
 
@@ -100,6 +121,7 @@ export default function ShoppingPage() {
           <aside className={styles.summary} aria-label="خلاصه‌ی هزینه">
             <p className={styles.sumLabel}>هزینه‌ی خرید (نمونه)</p>
             <p className={styles.sumValue}>≈ {formatCurrencyCompact(list.purchaseTotal)}</p>
+            <p className={styles.dongLine}><Users size={16} aria-hidden="true" /> دنگ هر نفر ({formatNumber(people.length)} نفر): <strong>≈ {formatCurrency(perPerson(list.purchaseTotal, people.length))}</strong></p>
             {list.savings > 0 && (
               <p className={styles.saving}><PiggyBank size={16} aria-hidden="true" /> با خرید یک‌جا حدود {formatCurrencyCompact(list.savings)} کمتر از خرید جدا</p>
             )}
@@ -111,11 +133,60 @@ export default function ShoppingPage() {
               <Button variant="accent" onClick={copyList} iconStart={copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}>
                 {copied ? 'کپی شد' : 'کپی لیست'}
               </Button>
-              <Button variant="ghost" onClick={() => { if (window.confirm('همه‌ی غذاها از لیست حذف می‌شوند. ادامه می‌دهی؟')) shopping.clear(); }}>
+              <Button variant="ghost" onClick={() => { if (window.confirm('همه‌ی غذاها از لیست حذف می‌شوند. ادامه می‌دهی؟')) { shopping.clear(); dong.setPaid(null); setPaidText(''); } }}>
                 پاک کردن لیست
               </Button>
             </div>
           </aside>
+
+          <section aria-labelledby="dong-title" className={`${styles.block} ${styles.dongCard}`}>
+            <h2 id="dong-title" className={styles.h2}>دنگ و تسویه</h2>
+            <div className={styles.dongBox}>
+              <div className={styles.countRow}>
+                <span>چند نفر دنگ می‌دهند؟</span>
+                <div className={styles.counter} role="group" aria-label="تعداد نفرات دنگ">
+                  <button type="button" onClick={() => dong.setCount(people.length - 1)} disabled={people.length <= 1} aria-label="یک نفر کمتر"><Minus size={18} aria-hidden="true" /></button>
+                  <output aria-live="polite">{formatNumber(people.length)} نفر</output>
+                  <button type="button" onClick={() => dong.setCount(people.length + 1)} disabled={people.length >= MAX_PEOPLE} aria-label="یک نفر بیشتر"><Plus size={18} aria-hidden="true" /></button>
+                </div>
+              </div>
+              <ul className={styles.people}>
+                {dong.people.map((name, i) => (
+                  <li key={i} className={styles.person}>
+                    <Input label={`نام نفر ${formatNumber(i + 1)}`} hideLabel value={name} onChange={(e) => dong.setName(i, e.target.value)} maxLength={20} />
+                    <label className={styles.payer}>
+                      <input type="radio" name="payer" checked={dong.payer === i} onChange={() => dong.setPayer(i)} />
+                      <span>پرداخت کرد</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <Input
+                label="مبلغ واقعی فاکتور (تومان)"
+                hint={dong.paid ? undefined : `خالی بگذاری، از برآورد ${formatCurrency(list.purchaseTotal)} استفاده می‌شود.`}
+                value={paidText}
+                onChange={(e) => { setPaidText(e.target.value); dong.setPaid(parseAmount(e.target.value)); }}
+                inputMode="numeric"
+                dir="ltr"
+                placeholder={String(list.purchaseTotal)}
+              />
+              {billTotal > 0 && (
+                <div className={styles.settle} aria-live="polite">
+                  <p className={styles.settleTitle}>هر نفر ≈ <strong>{formatCurrency(split.share)}</strong> {dong.paid ? '(طبق فاکتور)' : '(طبق برآورد)'}</p>
+                  {people.length > 1 ? (
+                    <ul>
+                      {people.map((name, i) => split.owes[i] > 0 && (
+                        <li key={i}>{name} باید <strong>{formatCurrency(split.owes[i])}</strong> به {payerName} بدهد</li>
+                      ))}
+                    </ul>
+                  ) : <p>تنها یک نفر است؛ دنگی لازم نیست.</p>}
+                </div>
+              )}
+              {staleCount > 0 && (
+                <p className={styles.stale}><AlertTriangle size={16} aria-hidden="true" /> قیمت {formatNumber(staleCount)} قلم قدیمی است. برای دنگ دقیق، <Link to="/prices">قیمت‌ها را به‌روز کن</Link> یا مبلغ فاکتور را بزن.</p>
+              )}
+            </div>
+          </section>
 
           <section aria-labelledby="buy-title" className={styles.block}>
             <h2 id="buy-title" className={styles.h2}>چی بخرم؟</h2>
@@ -138,7 +209,7 @@ export default function ShoppingPage() {
                               <span className={styles.itemAmount}>{describeItem(item)}</span>
                               {item.packs > 0 && (
                                 <span className={styles.itemPack}>
-                                  {formatNumber(item.packs)} بسته‌ی {formatBaseAmount(item.ingredient, item.ingredient.package.quantity)} · ≈ {formatCurrencyCompact(item.packCost)}
+                                  {formatNumber(item.packs)} بسته‌ی {formatBaseAmount(item.ingredient, item.ingredient.package.quantity)} · ≈ {formatCurrencyCompact(item.packCost)} · نفری ≈ {formatCurrencyCompact(perPerson(item.packCost, people.length))}
                                 </span>
                               )}
                               <span className={styles.itemUse}>برای {item.usedBy.join('، ')}</span>

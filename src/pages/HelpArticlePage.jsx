@@ -2,7 +2,6 @@ import { Link, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, ExternalLink, SearchX } from 'lucide-react';
 import Badge from '@/components/common/Badge/Badge';
 import Button from '@/components/common/Button/Button';
-import Card from '@/components/common/Card/Card';
 import Skeleton from '@/components/common/Skeleton/Skeleton';
 import EmptyState from '@/components/common/EmptyState/EmptyState';
 import ErrorState from '@/components/common/ErrorState/ErrorState';

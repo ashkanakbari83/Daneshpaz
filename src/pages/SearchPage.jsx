@@ -12,8 +12,7 @@ import RecipeGridSkeleton from '@/components/recipe/RecipeGridSkeleton';
 import FilterSheet from '@/components/search/FilterSheet';
 import ActiveFilters from '@/components/search/ActiveFilters';
 import { SORT_OPTIONS } from '@/constants/labels';
-import { getCatalog } from '@/services/contentService';
-import { useAsync } from '@/hooks/useAsync';
+import { useCatalog } from '@/hooks/useCatalog';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { defaultCostOf } from '@/utils/cost';
 import { searchRecipes } from '@/utils/search';
@@ -27,7 +26,7 @@ export default function SearchPage() {
   usePageTitle('جست‌وجوی غذا');
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(params), [params]);
-  const catalog = useAsync(getCatalog, []);
+  const catalog = useCatalog();
   const [sheetOpen, setSheetOpen] = useState(params.get('pantry') === '1');
 
   // `?pantry=1` is a one-time UI hint from the home page; drop it from the URL.

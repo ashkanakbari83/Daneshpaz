@@ -8,7 +8,7 @@ export default function BottomNav() {
   return (
     <nav className={styles.nav} aria-label="ناوبری سریع">
       <ul className={styles.list}>
-        {PRIMARY_NAV.map(({ to, label, icon: Icon, end }) => (
+        {PRIMARY_NAV.filter((item) => item.bottom !== false).map(({ to, label, icon: Icon, end }) => (
           <li key={to} className={styles.cell}>
             <NavLink to={to} end={end} className={({ isActive }) => cx(styles.item, isActive && styles.active)}>
               <span className={styles.iconWrap}>

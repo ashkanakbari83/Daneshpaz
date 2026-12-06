@@ -44,3 +44,25 @@
 
 /* Compact stepper inside a list row: shrink-to-fit instead of full width. */
 .recipeBody > div { align-self: flex-start; width: auto; }
+
+/* ───────── Dong (bill splitting) ───────── */
+.dongLine { display: flex; align-items: center; gap: var(--space-2); margin-block-start: var(--space-2); font-size: var(--text-sm); color: #e4f0e8; }
+.dongLine strong { color: var(--color-accent); font-size: var(--text-base); }
+.dongBox { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
+.countRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-weight: var(--weight-medium); }
+.counter { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px; border: 1.5px solid var(--color-border-strong); border-radius: var(--radius-pill); }
+.counter button { display: inline-flex; align-items: center; justify-content: center; width: var(--control-h-sm); height: var(--control-h-sm); border: 0; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-text-on-primary); }
+.counter button:disabled { background: var(--color-surface-sunken); color: var(--color-text-muted); }
+.counter output { min-width: 3.5rem; text-align: center; font-weight: var(--weight-bold); color: var(--color-primary); }
+.people { display: grid; gap: var(--space-2); }
+.person { display: flex; align-items: center; gap: var(--space-3); }
+.person > :first-child { flex: 1; min-width: 0; }
+.payer { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: var(--tap-min); font-size: var(--text-sm); }
+.payer input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-primary); }
+.settle { padding: var(--space-3); border-radius: var(--radius-lg); background: var(--color-primary-soft); color: var(--color-primary); line-height: 2; }
+.settleTitle { font-size: var(--text-base); }
+.settle ul { display: grid; gap: 2px; margin-block-start: var(--space-1); padding-inline-start: var(--space-4); list-style: disc; font-size: var(--text-sm); color: var(--color-text); }
+.stale { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-danger-soft); color: var(--color-danger); font-size: var(--text-sm); line-height: 1.9; }
+.stale svg { flex: none; margin-block-start: 0.4rem; }
+.stale a { text-decoration: underline; font-weight: var(--weight-bold); }
+.dongCard { min-width: 0; }

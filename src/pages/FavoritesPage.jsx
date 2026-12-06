@@ -6,8 +6,7 @@ import EmptyState from '@/components/common/EmptyState/EmptyState';
 import ErrorState from '@/components/common/ErrorState/ErrorState';
 import RecipeGrid from '@/components/recipe/RecipeGrid';
 import RecipeGridSkeleton from '@/components/recipe/RecipeGridSkeleton';
-import { getCatalog } from '@/services/contentService';
-import { useAsync } from '@/hooks/useAsync';
+import { useCatalog } from '@/hooks/useCatalog';
 import { useFavorites } from '@/hooks/useFavorites';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { defaultCostOf } from '@/utils/cost';
@@ -15,7 +14,7 @@ import styles from './FavoritesPage.module.css';
 
 export default function FavoritesPage() {
   usePageTitle('علاقه‌مندی‌ها');
-  const catalog = useAsync(getCatalog, []);
+  const catalog = useCatalog();
   const favorites = useFavorites();
 
   const items = useMemo(() => {

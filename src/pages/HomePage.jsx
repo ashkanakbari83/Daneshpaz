@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Zap, Wallet, Carrot, Sprout, LifeBuoy, ChefHat, Play, X, ListChecks, ShoppingBasket, Flame, ArrowLeft } from 'lucide-react';
+import { Search, Zap, Wallet, Carrot, Sprout, LifeBuoy, ChefHat, Play, X, ListChecks, ShoppingBasket, Flame, ArrowLeft, Check, CalendarDays } from 'lucide-react';
 import Button from '@/components/common/Button/Button';
 import Card from '@/components/common/Card/Card';
 import EmptyState from '@/components/common/EmptyState/EmptyState';
 import ErrorState from '@/components/common/ErrorState/ErrorState';
 import RecipeGrid from '@/components/recipe/RecipeGrid';
 import RecipeCard from '@/components/recipe/RecipeCard';
+import DishArt from '@/components/recipe/DishArt';
+import { HERO_PHOTO, HERO_PHOTO_SMALL, HERO_PHOTO_ALT } from '@/constants/hero';
 import RecipeGridSkeleton from '@/components/recipe/RecipeGridSkeleton';
 import { visualFor } from '@/components/recipe/categoryVisuals';
-import { getCatalog } from '@/services/contentService';
-import { useAsync } from '@/hooks/useAsync';
+import { useCatalog } from '@/hooks/useCatalog';
 import { useCookingResume } from '@/hooks/useCookingResume';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { defaultCostOf } from '@/utils/cost';
@@ -21,6 +22,7 @@ const QUICK_ACCESS = [
   { key: 'fast', title: 'زیر ۳۰ دقیقه', icon: Zap, to: '/search?total=30&sort=fast' },
   { key: 'budget', title: 'اقتصادی', icon: Wallet, to: '/search?cost=50000&sort=cost' },
   { key: 'pantry', title: 'با مواد موجود', icon: Carrot, to: '/search?pantry=1' },
+  { key: 'week', title: 'برنامه‌ی هفته', icon: CalendarDays, to: '/planner' },
   { key: 'beginner', title: 'مناسب مبتدی', icon: Sprout, to: '/search?diff=easy&sort=easy' },
 ];
 
@@ -30,21 +32,11 @@ const HOW = [
   { icon: Flame, title: 'قدم‌به‌قدم بپز', text: 'تایمر و نشانه‌هایی که می‌گوید آماده شد.' },
 ];
 
-/** Greeting follows the visitor's local time of day. Computed once on first render. */
-function greetingFor(hour) {
-  if (hour < 5) return 'شب‌بخیر';
-  if (hour < 11) return 'صبح‌بخیر';
-  if (hour < 16) return 'ظهر‌بخیر';
-  if (hour < 20) return 'عصر‌بخیر';
-  return 'شب‌بخیر';
-}
-
 export default function HomePage() {
   usePageTitle('');
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const [greeting] = useState(() => greetingFor(new Date().getHours()));
-  const catalog = useAsync(getCatalog, []);
+  const catalog = useCatalog();
   const resume = useCookingResume();
 
   const { pick, featured, categories, stats } = useMemo(() => {
@@ -68,14 +60,14 @@ export default function HomePage() {
   }, [catalog.data]);
 
   // The most recent in-progress cook whose recipe still exists.
-  const inProgress = useMemo(() => {
+  const inProgress = (() => {
     if (!catalog.data) return null;
     for (const item of resume.items) {
       const recipe = catalog.data.recipes.find((r) => r.slug === item.slug);
       if (recipe) return { ...item, title: recipe.title };
     }
     return null;
-  }, [catalog.data, resume.items]);
+  })();
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -86,34 +78,45 @@ export default function HomePage() {
   return (
     <>
       <section className={styles.hero} aria-labelledby="hero-title">
-        <div className={styles.pattern} aria-hidden="true" />
-        <div className={`container ${styles.heroInner}`}>
-          <p className={`${styles.greeting} rise`}>{greeting} 👋</p>
-          <h1 id="hero-title" className={`${styles.title} rise`} style={{ '--i': 1 }}>
-            امروز چی <span className={styles.mark}>بپزیم؟</span>
-          </h1>
-          <p className={`${styles.lead} rise`} style={{ '--i': 2 }}>ساده، ارزان و قدم‌به‌قدم؛ حتی اگه تا حالا آشپزی نکردی.</p>
-          <form className={`${styles.search} rise`} style={{ '--i': 3 }} onSubmit={handleSubmit} role="search">
-            <Search size={20} className={styles.searchIcon} aria-hidden="true" />
-            <input
-              type="search"
-              name="q"
-              className={styles.searchInput}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="املت، عدسی، کوکو…"
-              aria-label="جست‌وجوی غذا یا مواد اولیه"
-              enterKeyHint="search"
-            />
-            <button type="submit" className={styles.searchBtn}>بگرد</button>
-          </form>
-          <ul className={`${styles.chips} rise`} style={{ '--i': 4 }} aria-label="دسترسی سریع">
-            {QUICK_ACCESS.map(({ key, title, icon: Icon, to }) => (
-              <li key={key}>
-                <Link to={to} className={styles.chip}><Icon size={16} aria-hidden="true" />{title}</Link>
-              </li>
-            ))}
-          </ul>
+        <div className={`container ${styles.heroGrid}`}>
+          <figure className={`${styles.photo} rise`}>
+            {HERO_PHOTO ? (
+              <img className={styles.photoImg} src={HERO_PHOTO} srcSet={`${HERO_PHOTO_SMALL} 720w, ${HERO_PHOTO} 1448w`} sizes="(min-width: 64rem) 50vw, 100vw" alt={HERO_PHOTO_ALT} width="1448" height="1086" fetchPriority="high" decoding="async" />
+            ) : (
+              <DishArt recipe={{ slug: 'tomato-omelet', categorySlugs: [] }} className={styles.photoImg} />
+            )}
+          </figure>
+          <div className={styles.copy}>
+            <p className={`${styles.eyebrow} rise`}>آشپزی برای دانشجوها</p>
+            <h1 id="hero-title" className={`${styles.title} rise`} style={{ '--i': 1 }}>امروز چی بپزیم؟</h1>
+            <p className={`${styles.lead} rise`} style={{ '--i': 2 }}>غذاهای ساده و ارزان، قدم‌به‌قدم و با هزینه و دنگ هر نفر؛ حتی اگر تا حالا آشپزی نکرده‌ای.</p>
+            <form className={`${styles.search} rise`} style={{ '--i': 3 }} onSubmit={handleSubmit} role="search">
+              <Search size={20} className={styles.searchIcon} aria-hidden="true" />
+              <input
+                type="search"
+                name="q"
+                className={styles.searchInput}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="املت، عدسی، کوکو…"
+                aria-label="جست‌وجوی غذا یا مواد اولیه"
+                enterKeyHint="search"
+              />
+              <button type="submit" className={styles.searchBtn}>بگرد</button>
+            </form>
+            <ul className={`${styles.chips} rise`} style={{ '--i': 4 }} aria-label="دسترسی سریع">
+              {QUICK_ACCESS.map(({ key, title, icon: Icon, to }) => (
+                <li key={key}>
+                  <Link to={to} className={styles.chip}><Icon size={16} aria-hidden="true" />{title}</Link>
+                </li>
+              ))}
+            </ul>
+            <ul className={`${styles.trust} rise`} style={{ '--i': 5 }}>
+              <li><Check size={16} aria-hidden="true" />هزینه و دنگ هر نفر</li>
+              <li><Check size={16} aria-hidden="true" />مراحل با تایمر</li>
+              <li><Check size={16} aria-hidden="true" />بدون ثبت‌نام</li>
+            </ul>
+          </div>
         </div>
       </section>
 

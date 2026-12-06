@@ -12,8 +12,7 @@ import StepCard from '@/components/cooking/StepCard';
 import TimerPanel from '@/components/cooking/TimerPanel';
 import TimerAlerts from '@/components/cooking/TimerAlerts';
 import { PauseScreen, FinishScreen } from '@/components/cooking/CookingStates';
-import { getRecipeBundle } from '@/services/contentService';
-import { useAsync } from '@/hooks/useAsync';
+import { useRecipeBundle } from '@/hooks/useCatalog';
 import { useCookingSession } from '@/hooks/useCookingSession';
 import { useNow } from '@/hooks/useNow';
 import { useWakeLock } from '@/hooks/useWakeLock';
@@ -139,7 +138,7 @@ function CookingSession({ recipe, ingredientsById, helpArticles, servingsParam }
 export default function CookingPage() {
   const { slug } = useParams();
   const [params] = useSearchParams();
-  const bundle = useAsync(() => getRecipeBundle(slug), [slug]);
+  const bundle = useRecipeBundle(slug);
   const recipe = bundle.data?.recipe;
   usePageTitle(recipe ? `${recipe.title} — حالت آشپزی` : 'حالت آشپزی');
 

@@ -21,7 +21,7 @@ import styles from './HomePage.module.css';
 const QUICK_ACCESS = [
   { key: 'fast', title: 'زیر ۳۰ دقیقه', icon: Zap, to: '/search?total=30&sort=fast' },
   { key: 'budget', title: 'اقتصادی', icon: Wallet, to: '/search?cost=50000&sort=cost' },
-  { key: 'pantry', title: 'با مواد موجود', icon: Carrot, to: '/search?pantry=1' },
+  { key: 'pantry', title: 'با مواد موجود', icon: Carrot, to: '/kitchen' },
   { key: 'week', title: 'برنامه‌ی هفته', icon: CalendarDays, to: '/planner' },
   { key: 'beginner', title: 'مناسب مبتدی', icon: Sprout, to: '/search?diff=easy&sort=easy' },
 ];
